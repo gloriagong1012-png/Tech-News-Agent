@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- 头部 -->
+<header>
+    <div class="container">
+        <h1>🔍 科技资讯监控助手</h1>
+        <div class="header-actions">
+            <button id="refresh-btn" class="btn">🔄 刷新</button>
+        </div>
+    </div>
+</header>
+
+<!-- 统计信息 -->
+<section class="stats">
+    <div class="container">
+        <div class="stat-item">
+            <span class="stat-label">今日新增</span>
+            <span class="stat-value" id="today-count">-</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-label">总计</span>
+            <span class="stat-value" id="total-count">-</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-label">最后更新</span>
+            <span class="stat-value" id="last-update">-</span>
+        </div>
+    </div>
+</section>
+
+<!-- 筛选栏 -->
+<section class="filters">
+    <div class="container">
+        <select id="source-filter" class="filter-select">
+            <option value="">全部数据源</option>
+        </select>
+
+        <select id="time-filter" class="filter-select">
+            <option value="24h">最近24小时</option>
+            <option value="today">今天</option>
+            <option value="yesterday">昨天</option>
+            <option value="7d">最近7天</option>
+            <option value="all">全部</option>
+        </select>
+
+        <input type="text" id="search-input" class="search-input" placeholder="搜索标题...">
+        <button id="search-btn" class="btn">搜索</button>
+    </div>
+</section>
+
+<!-- 文章列表 -->
+<main class="container">
+    <div id="articles-container">
+        <div class="loading">加载中...</div>
+    </div>
+
+    <button id="load-more" class="btn btn-load-more" style="display: none;">加载更多</button>
+</main>
+
+<!-- 页脚 -->
+<footer>
+    <div class="container">
+        <p>下次更新时间: <span id="next-update">-</span></p>
+    </div>
+</footer>
+{% endblock %}

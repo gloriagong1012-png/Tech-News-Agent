@@ -1,0 +1,58 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# 虚拟环境
+venv/
+env/
+ENV/
+.venv
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# 数据库
+data/*.db
+data/*.db-journal
+
+# 日志
+logs/*.log
+
+# 配置（包含敏感信息）
+config.yaml
+
+# 临时文件
+*.tmp
+*.bak
+.cache/
+
+# 测试
+.pytest_cache/
+.coverage
+htmlcov/
+
+# OpenSpec
+openspec/

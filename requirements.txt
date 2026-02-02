@@ -1,0 +1,26 @@
+# Web框架
+Flask==3.0.0
+Werkzeug==3.0.1
+
+# HTTP请求
+requests==2.31.0
+
+# RSS解析
+feedparser==6.0.11
+
+# HTML解析
+beautifulsoup4==4.12.2
+
+# 日期处理
+python-dateutil==2.8.2
+pytz==2023.3
+
+# 配置文件
+PyYAML==6.0.1
+
+# macOS桌面通知
+pync==2.0.3
+
+# 命令行工具（可选）
+click==8.1.7
+rich==13.7.0
