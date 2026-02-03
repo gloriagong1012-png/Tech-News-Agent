@@ -15,7 +15,7 @@ class ArXivCollector(BaseCollector):
 
     def __init__(
         self,
-        api_url: str = "http://export.arxiv.org/api/query",
+        api_url: str = "https://export.arxiv.org/api/query",
         categories: List[str] = None,
         timeout: int = 30
     ):

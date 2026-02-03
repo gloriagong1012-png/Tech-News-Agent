@@ -11,6 +11,9 @@ from typing import List, Optional
 from src.database import Database
 from src.models import Article, Source
 from src.notifier import Notifier
+from src.filter import ContentFilter
+from src.translator import Translator
+from src.classifier import ArticleClassifier
 from src.collectors.hackernews import HackerNewsCollector
 from src.collectors.github import GitHubTrendingCollector
 from src.collectors.arxiv import ArXivCollector
@@ -30,7 +33,7 @@ logger = logging.getLogger(__name__)
 class Scheduler:
     """定时任务调度器"""
 
-    def __init__(self, db: Database, notifier: Notifier, interval: int = 3600):
+    def __init__(self, db: Database, notifier: Notifier, interval: int = 3600, filter_config: dict = None, translator_config: dict = None):
         """
         初始化调度器
 
@@ -38,6 +41,8 @@ class Scheduler:
             db: 数据库实例
             notifier: 通知服务实例
             interval: 执行间隔（秒）
+            filter_config: 过滤器配置
+            translator_config: 翻译器配置
         """
         self.db = db
         self.notifier = notifier
@@ -46,6 +51,15 @@ class Scheduler:
         self.thread: Optional[threading.Thread] = None
         self.lock = threading.Lock()  # 防止重复执行
         self.is_collecting = False
+
+        # 初始化内容过滤器
+        self.content_filter = ContentFilter(filter_config or {})
+
+        # 初始化翻译器
+        self.translator = Translator(translator_config or {})
+
+        # 初始化分类器
+        self.classifier = ArticleClassifier()
 
         # 初始化收集器
         self.collectors = [
@@ -101,16 +115,27 @@ class Scheduler:
                     # 收集数据
                     articles = collector.safe_collect()
 
+                    # 翻译文章（国外数据源）
+                    articles = self.translator.translate_articles(articles, collector.name)
+
+                    # 为文章添加分类
+                    for article in articles:
+                        article.category = self.classifier.classify_by_source(article.source)
+
+                    # 应用内容过滤器
+                    filtered_articles = self.content_filter.filter_articles(articles)
+                    filtered_count = len(articles) - len(filtered_articles)
+
                     # 插入数据库
                     new_count = 0
-                    for article in articles:
+                    for article in filtered_articles:
                         article_id = self.db.insert_article(article)
                         if article_id:
                             article.id = article_id
                             all_new_articles.append(article)
                             new_count += 1
 
-                    logger.info(f"{collector.name}: 收集 {len(articles)} 篇，新增 {new_count} 篇")
+                    logger.info(f"{collector.name}: 收集 {len(articles)} 篇，过滤 {filtered_count} 篇，新增 {new_count} 篇")
 
                     # 更新数据源状态
                     self.db.update_source_fetch_success(collector.name)
@@ -122,6 +147,19 @@ class Scheduler:
             # 发送通知
             if all_new_articles:
                 logger.info(f"共收集到 {len(all_new_articles)} 篇新文章")
+
+                # 统计分类信息
+                category_stats = {}
+                for article in all_new_articles:
+                    category = article.category
+                    category_stats[category] = category_stats.get(category, 0) + 1
+
+                # 输出分类统计
+                logger.info("分类统计:")
+                for category, count in sorted(category_stats.items(), key=lambda x: x[1], reverse=True):
+                    label = self.classifier.get_category_label(category)
+                    logger.info(f"  {label} ({category}): {count} 篇")
+
                 try:
                     self.notifier.notify_new_articles(all_new_articles)
                     # 标记为已通知

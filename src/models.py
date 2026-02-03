@@ -21,6 +21,7 @@ class Article:
     metadata: Optional[Dict[str, Any]] = None
     is_notified: bool = False
     created_at: Optional[datetime] = None
+    category: str = "community"  # 文章分类：official-media, community, academic, open-source
 
     def to_dict(self) -> Dict[str, Any]:
         """转换为字典"""
@@ -36,6 +37,7 @@ class Article:
             'metadata': self.metadata,
             'is_notified': self.is_notified,
             'created_at': self.created_at.isoformat() if self.created_at else None,
+            'category': self.category,
         }
 
     @classmethod
@@ -53,6 +55,7 @@ class Article:
             metadata=json.loads(row[8]) if row[8] else None,
             is_notified=bool(row[9]),
             created_at=datetime.fromisoformat(row[10]) if row[10] else None,
+            category=row[11] if len(row) > 11 and row[11] else "community",
         )
 
 

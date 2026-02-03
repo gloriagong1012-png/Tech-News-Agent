@@ -107,7 +107,9 @@ def main():
 
         # 初始化调度器
         interval = config.get('schedule', {}).get('interval', 3600)
-        scheduler = Scheduler(db, notifier, interval)
+        filter_config = config.get('content_filter', {})
+        translator_config = config.get('translator', {})
+        scheduler = Scheduler(db, notifier, interval, filter_config, translator_config)
         logger.info(f"调度器初始化完成，执行间隔: {interval}秒")
 
         # 设置信号处理器（优雅关闭）

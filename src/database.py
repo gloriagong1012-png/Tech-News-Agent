@@ -61,6 +61,23 @@ class Database:
                 ON articles(is_notified)
             ''')
 
+            # 添加category列（如果不存在）
+            try:
+                cursor.execute("SELECT category FROM articles LIMIT 1")
+            except sqlite3.OperationalError:
+                # category列不存在，添加它
+                logger.info("添加category列到articles表")
+                cursor.execute('''
+                    ALTER TABLE articles ADD COLUMN category TEXT DEFAULT 'community'
+                ''')
+                # 创建category索引
+                cursor.execute('''
+                    CREATE INDEX IF NOT EXISTS idx_articles_category
+                    ON articles(category)
+                ''')
+                conn.commit()
+                logger.info("category列和索引创建完成")
+
             # 创建sources表
             cursor.execute('''
                 CREATE TABLE IF NOT EXISTS sources (
@@ -99,8 +116,8 @@ class Database:
                 cursor.execute('''
                     INSERT INTO articles
                     (title, url, source, published_at, fetched_at,
-                     content_snippet, author, metadata, is_notified)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                     content_snippet, author, metadata, is_notified, category)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ''', (
                     article.title,
                     article.url,
@@ -110,7 +127,8 @@ class Database:
                     article.content_snippet,
                     article.author,
                     json.dumps(article.metadata) if article.metadata else None,
-                    article.is_notified
+                    article.is_notified,
+                    article.category
                 ))
                 conn.commit()
                 return cursor.lastrowid
@@ -129,7 +147,8 @@ class Database:
         limit: int = 50,
         offset: int = 0,
         is_notified: Optional[bool] = None,
-        search: Optional[str] = None
+        search: Optional[str] = None,
+        category: Optional[str] = None
     ) -> List[Article]:
         """
         查询文章列表
@@ -141,8 +160,11 @@ class Database:
             params = []
 
             if source:
-                query += ' AND source = ?'
-                params.append(source)
+                # 支持多个数据源，用逗号分隔
+                sources = [s.strip() for s in source.split(',')]
+                placeholders = ','.join('?' * len(sources))
+                query += f' AND source IN ({placeholders})'
+                params.extend(sources)
 
             if since:
                 query += ' AND published_at >= ?'
@@ -155,6 +177,13 @@ class Database:
             if search:
                 query += ' AND title LIKE ?'
                 params.append(f'%{search}%')
+
+            if category:
+                # 支持多个分类，用逗号分隔
+                categories = [c.strip() for c in category.split(',')]
+                placeholders = ','.join('?' * len(categories))
+                query += f' AND category IN ({placeholders})'
+                params.extend(categories)
 
             query += ' ORDER BY published_at DESC, fetched_at DESC'
             query += ' LIMIT ? OFFSET ?'
@@ -169,7 +198,8 @@ class Database:
         self,
         source: Optional[str] = None,
         since: Optional[datetime] = None,
-        is_notified: Optional[bool] = None
+        is_notified: Optional[bool] = None,
+        category: Optional[str] = None
     ) -> int:
         """统计文章数量"""
         with self.get_connection() as conn:
@@ -179,8 +209,11 @@ class Database:
             params = []
 
             if source:
-                query += ' AND source = ?'
-                params.append(source)
+                # 支持多个数据源，用逗号分隔
+                sources = [s.strip() for s in source.split(',')]
+                placeholders = ','.join('?' * len(sources))
+                query += f' AND source IN ({placeholders})'
+                params.extend(sources)
 
             if since:
                 query += ' AND published_at >= ?'
@@ -189,6 +222,13 @@ class Database:
             if is_notified is not None:
                 query += ' AND is_notified = ?'
                 params.append(int(is_notified))
+
+            if category:
+                # 支持多个分类，用逗号分隔
+                categories = [c.strip() for c in category.split(',')]
+                placeholders = ','.join('?' * len(categories))
+                query += f' AND category IN ({placeholders})'
+                params.extend(categories)
 
             cursor.execute(query, params)
             return cursor.fetchone()[0]
@@ -201,6 +241,18 @@ class Database:
                 SELECT source, COUNT(*) as count
                 FROM articles
                 GROUP BY source
+            ''')
+            return {row[0]: row[1] for row in cursor.fetchall()}
+
+    def count_by_category(self) -> Dict[str, int]:
+        """按分类统计文章数量"""
+        with self.get_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute('''
+                SELECT category, COUNT(*) as count
+                FROM articles
+                GROUP BY category
+                ORDER BY count DESC
             ''')
             return {row[0]: row[1] for row in cursor.fetchall()}
 
