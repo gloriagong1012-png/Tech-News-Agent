@@ -32,20 +32,40 @@
 <!-- 筛选栏 -->
 <section class="filters">
     <div class="container">
-        <select id="source-filter" class="filter-select">
-            <option value="">全部数据源</option>
-        </select>
+        <div class="filter-section">
+            <label class="filter-label">数据源：</label>
+            <div class="source-filters" id="source-filters">
+                <button class="source-tag active" data-source="">全部</button>
+                <!-- 数据源标签将通过 JavaScript 动态加载 -->
+            </div>
+        </div>
 
-        <select id="time-filter" class="filter-select">
-            <option value="24h">最近24小时</option>
-            <option value="today">今天</option>
-            <option value="yesterday">昨天</option>
-            <option value="7d">最近7天</option>
-            <option value="all">全部</option>
-        </select>
+        <div class="filter-section">
+            <label class="filter-label">分类：</label>
+            <div class="category-filters">
+                <button class="category-tag active" data-category="">全部</button>
+                <button class="category-tag" data-category="official-media">📰 官方媒体</button>
+                <button class="category-tag" data-category="community">💬 社区讨论</button>
+                <button class="category-tag" data-category="academic">📚 学术研究</button>
+                <button class="category-tag" data-category="open-source">🐙 开源项目</button>
+            </div>
+        </div>
 
-        <input type="text" id="search-input" class="search-input" placeholder="搜索标题...">
-        <button id="search-btn" class="btn">搜索</button>
+        <div class="filter-section">
+            <label class="filter-label">时间：</label>
+            <select id="time-filter" class="filter-select">
+                <option value="24h">最近24小时</option>
+                <option value="today">今天</option>
+                <option value="yesterday">昨天</option>
+                <option value="7d">最近7天</option>
+                <option value="all">全部</option>
+            </select>
+        </div>
+
+        <div class="filter-section search-section">
+            <input type="text" id="search-input" class="search-input" placeholder="搜索标题...">
+            <button id="search-btn" class="btn">搜索</button>
+        </div>
     </div>
 </section>
 

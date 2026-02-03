@@ -104,8 +104,21 @@ header h1 {
 
 .filters .container {
     display: flex;
-    gap: 10px;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.filter-section {
+    display: flex;
     align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.filter-label {
+    font-weight: 500;
+    color: #666;
+    min-width: 60px;
 }
 
 .filter-select,
@@ -120,8 +133,95 @@ header h1 {
     min-width: 150px;
 }
 
+.search-section {
+    flex: 1;
+}
+
 .search-input {
     flex: 1;
+    min-width: 200px;
+}
+
+/* 数据源标签筛选器 */
+.source-filters {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    flex: 1;
+}
+
+.source-tag {
+    padding: 6px 14px;
+    border: 2px solid #e0e0e0;
+    background: #fff;
+    border-radius: 16px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.3s;
+    white-space: nowrap;
+}
+
+.source-tag:hover {
+    border-color: #1a73e8;
+    background: #f0f7ff;
+}
+
+.source-tag.active {
+    border-color: #1a73e8;
+    background: #1a73e8;
+    color: white;
+    font-weight: 500;
+}
+
+/* 分类标签筛选器 */
+.category-filters {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    flex: 1;
+}
+
+.category-tag {
+    padding: 8px 16px;
+    border: 2px solid #e0e0e0;
+    background: #fff;
+    border-radius: 20px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.3s;
+    white-space: nowrap;
+}
+
+.category-tag:hover {
+    border-color: #1a73e8;
+    background: #f0f7ff;
+}
+
+.category-tag.active {
+    border-color: #1a73e8;
+    background: #1a73e8;
+    color: white;
+    font-weight: 500;
+}
+
+.category-tag[data-category="official-media"].active {
+    border-color: #1976d2;
+    background: #1976d2;
+}
+
+.category-tag[data-category="community"].active {
+    border-color: #388e3c;
+    background: #388e3c;
+}
+
+.category-tag[data-category="academic"].active {
+    border-color: #7b1fa2;
+    background: #7b1fa2;
+}
+
+.category-tag[data-category="open-source"].active {
+    border-color: #f57c00;
+    background: #f57c00;
 }
 
 /* 文章卡片 */
@@ -144,6 +244,8 @@ header h1 {
     align-items: center;
     margin-bottom: 12px;
     font-size: 14px;
+    gap: 10px;
+    flex-wrap: wrap;
 }
 
 .article-source {
@@ -151,8 +253,43 @@ header h1 {
     color: #1a73e8;
 }
 
+.article-category {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.category-official-media {
+    background: #e3f2fd;
+    color: #1976d2;
+}
+
+.category-community {
+    background: #e8f5e9;
+    color: #388e3c;
+}
+
+.category-academic {
+    background: #f3e5f5;
+    color: #7b1fa2;
+}
+
+.category-open-source {
+    background: #fff3e0;
+    color: #f57c00;
+}
+
+.category-unknown {
+    background: #f5f5f5;
+    color: #757575;
+}
+
 .article-time {
     color: #666;
+    margin-left: auto;
 }
 
 .article-title {
@@ -194,6 +331,20 @@ header h1 {
     text-decoration: underline;
 }
 
+.article-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid #f0f0f0;
+    font-size: 13px;
+}
+
+.article-publish-time {
+    color: #666;
+}
+
 /* 加载状态 */
 .loading,
 .no-data,
@@ -232,12 +383,32 @@ footer {
         gap: 15px;
     }
 
-    .filters .container {
+    .filter-section {
         flex-direction: column;
+        align-items: flex-start;
+        width: 100%;
+    }
+
+    .filter-label {
+        width: 100%;
+    }
+
+    .source-filters,
+    .category-filters {
+        width: 100%;
+    }
+
+    .source-tag,
+    .category-tag {
+        flex: 0 0 auto;
     }
 
     .filter-select,
     .search-input {
+        width: 100%;
+    }
+
+    .search-section {
         width: 100%;
     }
 

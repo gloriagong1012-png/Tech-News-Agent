@@ -42,6 +42,7 @@ def create_app(db: Database, scheduler: Optional[Scheduler] = None) -> Flask:
 
         Query参数:
             source: 数据源名称（可选）
+            category: 分类（可选，支持逗号分隔多个分类）
             since: 时间范围（24h, today, yesterday, 7d, all）
             limit: 返回数量限制（默认20）
             offset: 偏移量（默认0）
@@ -50,6 +51,7 @@ def create_app(db: Database, scheduler: Optional[Scheduler] = None) -> Flask:
         try:
             # 获取查询参数
             source = request.args.get('source', None)
+            category = request.args.get('category', None)
             since_param = request.args.get('since', '24h')
             limit = request.args.get('limit', 20, type=int)
             offset = request.args.get('offset', 0, type=int)
@@ -61,6 +63,7 @@ def create_app(db: Database, scheduler: Optional[Scheduler] = None) -> Flask:
             # 查询文章
             articles = db.query_articles(
                 source=source if source else None,
+                category=category if category else None,
                 since=since,
                 limit=limit,
                 offset=offset,
@@ -70,6 +73,7 @@ def create_app(db: Database, scheduler: Optional[Scheduler] = None) -> Flask:
             # 统计总数
             total = db.count_articles(
                 source=source if source else None,
+                category=category if category else None,
                 since=since
             )
 
@@ -112,6 +116,7 @@ def create_app(db: Database, scheduler: Optional[Scheduler] = None) -> Flask:
             total = db.count_articles()
             today = db.get_today_count()
             by_source = db.count_by_source()
+            by_category = db.count_by_category()
             last_update = db.get_last_fetch_time()
 
             # 计算下次更新时间
@@ -125,6 +130,7 @@ def create_app(db: Database, scheduler: Optional[Scheduler] = None) -> Flask:
                 'total': total,
                 'today': today,
                 'by_source': by_source,
+                'by_category': by_category,
                 'last_update': last_update.isoformat() if last_update else None,
                 'next_update': next_update
             })
